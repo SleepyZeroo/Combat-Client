@@ -1,0 +1,22 @@
+GRAVITY DISCORD-BOT
+
+1. Im Discord Developer Portal deine App öffnen > "Bot"
+   - "Reset Token" drücken und den neuen Token kopieren (niemandem schicken, auch nicht in Chats)
+   - weiter unten "Server Members Intent" anschalten und speichern
+2. Auf dem Mac Node.js installieren: https://nodejs.org (LTS)
+3. Das Programm "Terminal" öffnen, das Wort  bash  und ein Leerzeichen tippen,
+   die Datei start.command hineinziehen und Enter drücken
+4. Den Token einfügen und Enter drücken. Man sieht dabei nichts, das ist normal.
+5. Den angezeigten Link öffnen und den Bot auf deinen Server einladen
+6. Auf dem Server eingeben:
+   /setup welcome   und deinen Welcome-Channel auswählen
+   /setup tickets   und Channel und Team-Rolle auswählen
+   /setup purchase  und den Channel für die Kauf-Infos auswählen
+   /setup release   legt das Release-Event an und pinnt eine Nachricht mit Countdown an
+   /setup test      zeigt dir die Willkommensnachricht
+
+Neue Versionen holt sich der Bot ab Version 5 von selbst, ohne dass du etwas tun musst.
+
+Der Bot läuft nur, solange das Terminal-Fenster offen und der Mac an ist.
+Wichtig: texts.js wird bei Updates ersetzt. Neue Texte also am besten Claude sagen.
+Die Datei token.txt entsteht beim ersten Start. Gib sie niemals weiter.
