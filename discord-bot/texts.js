@@ -32,7 +32,7 @@ module.exports = {
       title: 'Infos about the client',
       text: [
         '**What is the gravity client?**',
-        'The gravity client is a Fabric client for **Minecraft 1.21.11**. It is built for PvP on anarchy servers where clients are allowed, with a clear focus on **mace and elytra fights**.',
+        'The gravity client is a Fabric client for **Minecraft 1.21.11**. It is built for PvP, with a clear focus on **mace and elytra fights**.',
         '',
         '**What does it do for you?**',
         '• It takes care of the hard combos: elytra dives, stun slams, breach swaps and spear lunges',

@@ -19,6 +19,11 @@ module.exports = [
     const said = await info(g, settings, ch); if (!settings.info) throw Error(said);
     console.log(`Die Infos über den Client stehen in #${ch.name}.`);
   } },
+  // geänderte Einleitung: die Nachricht wird bearbeitet, nichts wird neu geschickt
+  { id: 'info-text-1', run: async (g, { settings, page }) => {
+    const s = settings.info; if (!s) throw Error('Wartet noch auf /setup info.');
+    const m = await (await g.channels.fetch(s.channel)).messages.fetch(s.messages[0]); await m.edit(page(require('./texts').info[0]));
+  } },
   // Member-Rolle und Rechte, der Bericht geht als private Nachricht an den Besitzer
   { id: 'rechte-1', run: async (g, { settings, save }) => {
     const perms = require('./perms'), parts = await perms.apply(g, settings, save);
