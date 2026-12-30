@@ -1,4 +1,4 @@
-const { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, GuildScheduledEventEntityType, GuildScheduledEventPrivacyLevel, MessageFlags, PermissionFlagsBits: P, SlashCommandBuilder, SystemChannelFlagsBitField, PermissionsBitField } = require('discord.js');
+const { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, MessageFlags, PermissionFlagsBits: P, SlashCommandBuilder, SystemChannelFlagsBitField, PermissionsBitField } = require('discord.js');
 const fs = require('fs'), path = require('path');
 const texts = require('./texts');
 
@@ -8,7 +8,7 @@ try { data = JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch (e) { if (e.code
 const settings = id => data[id] ??= {};
 const save = () => { fs.writeFileSync(FILE + '.tmp', JSON.stringify(data, null, 2)); fs.renameSync(FILE + '.tmp', FILE); };
 
-const NEEDS = [P.ViewChannel, P.SendMessages, P.EmbedLinks, P.AttachFiles, P.ReadMessageHistory, P.ManageChannels, P.ManageRoles, P.ManageGuild, P.CreateEvents, P.ManageEvents, P.PinMessages];
+const NEEDS = [P.ViewChannel, P.SendMessages, P.EmbedLinks, P.AttachFiles, P.ReadMessageHistory, P.ManageChannels, P.ManageRoles, P.ManageGuild];
 const invite = id => `https://discord.com/oauth2/authorize?client_id=${id}&scope=bot+applications.commands&permissions=${new PermissionsBitField(NEEDS).bitfield}`;
 const TALK = [P.ViewChannel, P.SendMessages, P.ReadMessageHistory, P.AttachFiles, P.EmbedLinks];
 const quiet = content => ({ content, flags: MessageFlags.Ephemeral });
@@ -23,7 +23,7 @@ const commands = [new SlashCommandBuilder().setName('setup').setDescription('Set
     .addChannelOption(o => o.setName('channel').setDescription('Where people open tickets').addChannelTypes(ChannelType.GuildText).setRequired(true))
     .addRoleOption(o => o.setName('team').setDescription('Who may see and answer all tickets').setRequired(true)))
   .addSubcommand(s => s.setName('purchase').setDescription('Puts the message about buying the client into this channel').addChannelOption(o => o.setName('channel').setDescription('The purchase channel').addChannelTypes(ChannelType.GuildText).setRequired(true)))
-  .addSubcommand(s => s.setName('release').setDescription('Creates the release event and pins a message about it in this channel').addChannelOption(o => o.setName('channel').setDescription('Where the pinned message goes').addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement).setRequired(true)))
+  .addSubcommand(s => s.setName('info').setDescription('Puts the infos about the client and all modules into this channel').addChannelOption(o => o.setName('channel').setDescription('The info channel').addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement).setRequired(true)))
   .addSubcommand(s => s.setName('test').setDescription('Sends the welcome message for yourself, to see how it looks'))].map(c => c.toJSON());
 
 function welcome(member) {
@@ -60,7 +60,7 @@ async function setup(i) {
     if (!s.welcome) return i.editReply('Please do /setup welcome first.');
     await onJoin(i.member); return i.editReply('Done, have a look at the welcome channel.');
   }
-  if (sub === 'release') return i.editReply(await release(g, s, i.options.getChannel('channel')));
+  if (sub === 'info') return i.editReply(await info(g, s, i.options.getChannel('channel')));
   if (sub === 'purchase') {
     const ch = i.options.getChannel('channel'), no = missing(g, ch); if (no) return i.editReply(no);
     if (!s.team) return i.editReply('Please do /setup tickets first, the buy button opens a ticket.');
@@ -80,22 +80,15 @@ async function setup(i) {
   return i.editReply(`The ticket message is in ${ch}. ${role} can see and answer all tickets.`);
 }
 
-/** The event that Discord shows above the channels, and a pinned message with a countdown. A second time both are renewed, never doubled. */
-async function release(g, s, ch) {
+/** One message for the introduction and one for each category. A second time they replace the old ones. */
+async function info(g, s, ch) {
   const no = missing(g, ch); if (no) return no;
-  const lacks = [...g.members.me.permissions.missing([P.CreateEvents, P.ManageEvents]), ...g.members.me.permissionsIn(ch).missing([P.PinMessages])];
-  if (lacks.length) return `I still need these permissions: ${lacks.join(', ')}.\nOpen this link, choose this server and press Authorize, then do the command again:\n${invite(g.client.user.id)}`;
-  const r = texts.release, start = new Date(r.start), end = new Date(r.end), at = Math.floor(start / 1000), old = s.release;
-  if (start <= new Date()) return 'The release date in texts.js is in the past.';
-  const what = { name: r.name, description: r.event, scheduledStartTime: start, scheduledEndTime: end, privacyLevel: GuildScheduledEventPrivacyLevel.GuildOnly, entityType: GuildScheduledEventEntityType.External, entityMetadata: { location: r.place }, image: path.join(__dirname, 'event.png') };
-  let ev = old && await g.scheduledEvents.fetch(old.event).catch(() => null);
-  ev = ev ? await ev.edit(what) : await g.scheduledEvents.create(what);
-  s.release = { ...old, event: ev.id }; save();
-  const v = { date: `<t:${at}:F>`, countdown: `<t:${at}:R>` };
-  const msg = await ch.send({ content: `https://discord.com/events/${g.id}/${ev.id}`, embeds: [embed(r.title, fill(r.text, v)).setImage('attachment://event.png')], files: [path.join(__dirname, 'event.png')] });
-  s.release = { event: ev.id, channel: ch.id, message: msg.id }; save();
-  await msg.pin(); if (old?.message) await gone(g, old);
-  return `The event **${r.name}** is planned for ${v.date} and the message in ${ch} is pinned.`;
+  const old = s.info, sent = [];
+  try { for (const p of texts.info) sent.push((await ch.send({ embeds: [embed(p.title, p.text ?? p.modules.map(([name, what]) => `**${name}**\n${what}`).join('\n\n'))] })).id); }
+  catch (e) { for (const id of sent) await gone(g, { channel: ch.id, message: id }); throw e; } // all or nothing
+  s.info = { channel: ch.id, messages: sent }; save();
+  for (const id of old?.messages ?? []) await gone(g, { channel: old.channel, message: id });
+  return `The infos about the client are in ${ch}.`;
 }
 /** Takes the message of an earlier setup away. */
 const gone = (g, old) => old && g.channels.fetch(old.channel).then(c => c?.messages.delete(old.message)).catch(() => {});
@@ -163,7 +156,7 @@ const told = new Map(); let working = false;
 async function runTasks(g) {
   const s = settings(g.id); if (working) return; working = true;
   try {
-  for (const t of require('./tasks')) if (!s.done?.includes(t.id)) try { await t.run(g, { settings: s, save, release, setup }); (s.done ??= []).push(t.id); save(); console.log(`Erledigt: ${t.id}`); } catch (e) { if (told.get(t.id) !== e.message) console.error(`Aufgabe ${t.id} geht noch nicht:`, e.message); told.set(t.id, e.message); }
+  for (const t of require('./tasks')) if (!s.done?.includes(t.id)) try { await t.run(g, { settings: s, save, info, gone }); (s.done ??= []).push(t.id); save(); console.log(`Erledigt: ${t.id}`); } catch (e) { if (told.get(t.id) !== e.message) console.error(`Aufgabe ${t.id} geht noch nicht:`, e.message); told.set(t.id, e.message); }
   } finally { working = false; }
 }
 module.exports = { runTasks, NEEDS, invite, commands, onJoin, onInteraction, settings, ticket };
