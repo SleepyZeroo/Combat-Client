@@ -158,9 +158,12 @@ async function onInteraction(i) {
     await (i.deferred || i.replied ? i.followUp(quiet(msg)) : i.reply(quiet(msg))).catch(() => {});
   }
 }
-/** One-time jobs that came with an update. What fails is tried again with the next start. */
+/** One-time jobs that came with an update. What fails is tried again a minute later and only reported once. */
+const told = new Map(); let working = false;
 async function runTasks(g) {
-  const s = settings(g.id);
-  for (const t of require('./tasks')) if (!s.done?.includes(t.id)) try { await t.run(g, { settings: s, save, release, setup }); (s.done ??= []).push(t.id); save(); console.log(`Erledigt: ${t.id}`); } catch (e) { console.error(`Aufgabe ${t.id} ging nicht:`, e.message); }
+  const s = settings(g.id); if (working) return; working = true;
+  try {
+  for (const t of require('./tasks')) if (!s.done?.includes(t.id)) try { await t.run(g, { settings: s, save, release, setup }); (s.done ??= []).push(t.id); save(); console.log(`Erledigt: ${t.id}`); } catch (e) { if (told.get(t.id) !== e.message) console.error(`Aufgabe ${t.id} geht noch nicht:`, e.message); told.set(t.id, e.message); }
+  } finally { working = false; }
 }
 module.exports = { runTasks, NEEDS, invite, commands, onJoin, onInteraction, settings, ticket };

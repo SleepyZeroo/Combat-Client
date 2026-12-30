@@ -20,7 +20,8 @@ bot.once(Events.ClientReady, async () => {
   if (!bot.guilds.cache.size) console.log(`\nEr ist noch auf keinem Server. Öffne diesen Link, um ihn einzuladen:\n${invite(bot.user.id)}\n`);
   else for (const g of bot.guilds.cache.values()) if (g.members.me?.permissions.missing(NEEDS).length) console.log(`\nAuf ${g.name} fehlen dem Bot noch Rechte. Öffne diesen Link, wähl den Server aus und drück Autorisieren:\n${invite(bot.user.id)}\n`);
   process.send?.('ready');
-  for (const g of bot.guilds.cache.values()) await runTasks(g);
+  const tasks = async () => { for (const g of bot.guilds.cache.values()) await runTasks(g); };
+  await tasks(); setInterval(tasks, 60000);
   if (bot.guilds.cache.size) console.log('Server: ' + bot.guilds.cache.map(g => g.name).join(', '));
 });
 bot.on(Events.GuildCreate, async g => { await register(g); console.log(`Eingeladen auf: ${g.name}. Jetzt dort /setup welcome und /setup tickets eingeben.`); });
