@@ -3,13 +3,13 @@
 const { ChannelType } = require('discord.js');
 
 module.exports = [
-  // nur das Event und die Nachricht, die der Bot selbst angelegt hat
-  { id: 'release-event-weg', run: async (g, { settings, save, gone }) => {
-    const r = settings.release; if (!r) return;
-    const ev = r.event && await g.scheduledEvents.fetch(r.event).catch(e => { if (e.code === 10070) return null; throw e; });
-    if (ev) await ev.delete();
-    if (r.message) await gone(g, r);
-    delete settings.release; save(); console.log('Das Event vom Bot ist wieder weg.');
+  // das Event mit dem Text ohne Preis: ändern, wenn es noch da ist, sonst neu anlegen
+  { id: 'release-event-2', run: async (g, { settings, release }) => {
+    const all = (await g.channels.fetch()).filter(c => c && [ChannelType.GuildText, ChannelType.GuildAnnouncement].includes(c.type)), byId = id => id && all.get(id);
+    const ch = byId(settings.release?.channel) ?? all.find(c => /announce|ank(ü|ue)ndig|news|release|update/i.test(c.name)) ?? byId(settings.purchase?.channel) ?? byId(settings.welcome);
+    if (!ch) throw Error('Ich weiß nicht, in welchen Channel. Bitte /setup release benutzen.');
+    const said = await release(g, settings, ch, true); if (!settings.release?.message) throw Error(said);
+    console.log(`Das Release-Event steht, die Nachricht ist in #${ch.name}.`);
   } },
   { id: 'info-1', run: async (g, { settings, info }) => {
     if (settings.info) return; // schon mit /setup info gemacht
