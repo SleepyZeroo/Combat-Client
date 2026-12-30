@@ -51,4 +51,11 @@ module.exports = [
     const ch = await g.channels.fetch(s.channel), all = require('./texts').info;
     for (const n of [0, all.findIndex(p => p.title.includes('Mods'))]) await (await ch.messages.fetch(s.messages[n])).edit(page(all[n]));
   } },
+  // die Kategorie „Styles“ kommt vor den Schluss: alle Nachrichten bekommen ihren neuen Text, nur die letzte ist neu
+  { id: 'info-styles-1', run: async (g, { settings, save, page }) => {
+    const s = settings.info; if (!s) throw Error('Wartet noch auf /setup info.');
+    const ch = await g.channels.fetch(s.channel), all = require('./texts').info;
+    for (const n of [0, 1, 5, 6]) if (s.messages[n]) await (await ch.messages.fetch(s.messages[n])).edit(page(all[n]));
+    while (s.messages.length < all.length) { s.messages.push((await ch.send(page(all[s.messages.length]))).id); save(); }
+  } },
 ];

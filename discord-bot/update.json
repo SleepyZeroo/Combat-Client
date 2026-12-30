@@ -1,5 +1,5 @@
 {
-  "version": "5.8.0",
+  "version": "5.9.0",
   "files": {
     "ANLEITUNG.txt": "7d86796ded5ed763f6e761c4f156f37f85ba895ca3d6f1cdc24ce45a198d0f86",
     "start.command": "3c8cb26a3f5159b206778e17b6985717e5dd60db537dd2d75213f2139e32ccfc",
@@ -7,10 +7,10 @@
     "bot.js": "d3ca76c3827f5490840175dd279cf327b47556f2430db9c22d0778d6349d5629",
     "logic.js": "ac3169907d17cc857c10777ced787379d75d907c467d53a11369bae333a27e11",
     "perms.js": "69484bb505ab1fe251322ab3f803169dba31b025c5bd7097c15c443d2d762e10",
-    "tasks.js": "8fafb6b3c62f340f2e05517523e67fea6a085405f7354ac27598e069afe2b04e",
-    "texts.js": "bd9da7938c94b1b85ef4e644d08d853b5a09254e130bfd79676116c2aa5aef5c",
-    "package.json": "74f78916cc7ed974ac388431b5ee339be0c104419ca662b64de6379b95ecb211",
-    "package-lock.json": "b5dd4f621ad0bafd60c12f9c477a2315fd86622809270abfac7efcd88fc49ab1",
+    "tasks.js": "92797b881b03925a46aeb980b5f9094119d90a9d948fb460cb4aac8969dcbc4a",
+    "texts.js": "ce953953dc76c186b12c343efb65294078b8546cceb6adfa98a1cbd7ee66b3ff",
+    "package.json": "8e8cb2ffa93b76ecfcb5b41baed36d3bae59f22945f70312f7d18636381077bb",
+    "package-lock.json": "871d15117afca14f642b4a709a49df91f19a007f0a59cc42ae4a5f84289b4682",
     "event.png": "cde95e116575aafdf84b684d98986a4a1daecf1165eda26d856f7ca7f9f47e20"
   }
 }
