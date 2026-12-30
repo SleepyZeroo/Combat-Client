@@ -151,6 +151,19 @@ module.exports = {
     text: 'The gravity client is coming!\n\n**{date}**\n{countdown}\n\nPress **Interested** on the event and Discord will remind you.',
   },
 
+  // Die Nachricht, die der Spieler mit seiner Lizenz bekommt (/license). {name}=Spielername, {code}=Lizenzcode, {version}=Client-Version.
+  license: {
+    title: 'Your gravity client license',
+    full: 'Hey **{name}**, your purchase is complete — here is your license. It only works for the Minecraft name **{name}**.',
+    trial: 'Hey **{name}**, here is your **1-day free trial** of the gravity client. It only works for the Minecraft name **{name}** and runs out 24 hours after it is made.',
+    steps: '**How to install**\n**1.** Make sure you have **Fabric for Minecraft 1.21.11** and **Fabric API** installed.\n**2.** Put the file attached to this message into your **mods** folder.\n**3.** Start Minecraft. After the intro a window asks for your license.\n**4.** Paste the code below and press **Activate**. You only do this once.',
+    codeTitle: 'Your license code (copy all of it)',
+    footer: 'Keep this code to yourself. It only works for your name and cannot be used by anyone else.',
+    missingKey: 'The license key file is missing. Put **license-key.pem** next to the bot on your Mac, then try again.',
+    badName: 'Please give a valid Minecraft name (3-16 letters, numbers or _).',
+    done: 'License for **{name}** sent in {where}.',
+  },
+
   // Bis zum Release (Datum oben bei release) ist der Kauf gesperrt. Danach geht er von selbst auf und die Nachricht verschwindet.
   soon: {
     title: '⏳  Not released yet',

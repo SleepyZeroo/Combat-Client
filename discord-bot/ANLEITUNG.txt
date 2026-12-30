@@ -7,7 +7,36 @@ GRAVITY DISCORD-BOT
 3. Das Programm "Terminal" öffnen, das Wort  bash  und ein Leerzeichen tippen,
    die Datei start.command hineinziehen und Enter drücken
 4. Den Token einfügen und Enter drücken. Man sieht dabei nichts, das ist normal.
+4b. Für Lizenzen: die Datei license-key.pem (bekommst du von Claude) neben den Bot legen,
+    also in denselben Ordner wie start.command. Gib sie NIEMALS weiter - nur damit kannst du Lizenzen erstellen.
+GRAVITY DISCORD-BOT
+
+1. Im Discord Developer Portal deine App öffnen > "Bot"
+   - "Reset Token" drücken und den neuen Token kopieren (niemandem schicken, auch nicht in Chats)
+   - weiter unten "Server Members Intent" anschalten und speichern
+2. Auf dem Mac Node.js installieren: https://nodejs.org (LTS)
+3. Das Programm "Terminal" öffnen, das Wort  bash  und ein Leerzeichen tippen,
+   die Datei start.command hineinziehen und Enter drücken
+4. Den Token einfügen und Enter drücken. Man sieht dabei nichts, das ist normal.
 5. Den angezeigten Link öffnen und den Bot auf deinen Server einladen
+6. Auf dem Server eingeben:
+   /setup welcome   und deinen Welcome-Channel auswählen
+   /setup tickets   und Channel und Team-Rolle auswählen
+   /setup purchase  und den Channel für die Kauf-Infos auswählen
+   /setup info      und den Channel für die Infos über den Client auswählen
+   /setup release   legt das Release-Event an und pinnt eine Nachricht mit Countdown an
+   /setup trial     und den Channel für den Free Trial auswählen
+   /setup permissions  stellt Member-Rolle und Rechte ein und zeigt einen Bericht
+   /setup test      zeigt dir die Willkommensnachricht
+   /license full <name>   gibt einem Käufer Lizenz und Client (am besten im Ticket)
+   /license trial <name>  gibt eine 1-Tages-Testlizenz und den Client
+
+Neue Versionen holt sich der Bot ab Version 5 von selbst, ohne dass du etwas tun musst.
+
+Der Bot läuft nur, solange das Terminal-Fenster offen und der Mac an ist.
+Wichtig: texts.js wird bei Updates ersetzt. Neue Texte also am besten Claude sagen.
+Die Datei token.txt entsteht beim ersten Start. Gib sie niemals weiter.
+ öffnen und den Bot auf deinen Server einladen
 6. Auf dem Server eingeben:
    /setup welcome   und deinen Welcome-Channel auswählen
    /setup tickets   und Channel und Team-Rolle auswählen

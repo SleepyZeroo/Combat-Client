@@ -3,7 +3,7 @@ const { spawn, spawnSync } = require('child_process'), crypto = require('crypto'
 const URL_ = process.env.BOT_UPDATE_URL || 'https://raw.githubusercontent.com/SleepyZeroo/Combat-Client/main/discord-bot/';
 const EVERY = +process.env.BOT_UPDATE_MS || 120000, PROOF = +process.env.BOT_PROOF_MS || 60000;
 const at = (...p) => path.join(__dirname, ...p), BACK = at('.alt'), NEXT = at('.neu'), BAD = at('.kaputt');
-const NAME = /^[A-Za-z][A-Za-z0-9_-]*\.(js|json|png|txt|command)$/, OWN = ['token.txt', 'settings.json'];
+const NAME = /^[A-Za-z][A-Za-z0-9_-]*\.(js|json|png|txt|command)$/, OWN = ['token.txt', 'settings.json', 'license-key.pem'];
 const version = () => JSON.parse(fs.readFileSync(at('package.json'), 'utf8')).version;
 const newer = (a, b) => { a = a.split('.').map(Number); b = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i]; return false; };
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');

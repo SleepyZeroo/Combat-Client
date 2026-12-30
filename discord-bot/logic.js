@@ -1,6 +1,6 @@
-const { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, GuildScheduledEventEntityType, GuildScheduledEventPrivacyLevel, MessageFlags, PermissionFlagsBits: P, SlashCommandBuilder, SystemChannelFlagsBitField, PermissionsBitField } = require('discord.js');
+const { ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, GuildScheduledEventEntityType, GuildScheduledEventPrivacyLevel, MessageFlags, PermissionFlagsBits: P, SlashCommandBuilder, SystemChannelFlagsBitField, PermissionsBitField } = require('discord.js');
 const fs = require('fs'), path = require('path');
-const texts = require('./texts'), perms = require('./perms');
+const texts = require('./texts'), perms = require('./perms'), lic = require('./license');
 
 const FILE = process.env.BOT_DATA || path.join(__dirname, 'settings.json');
 let data = {};
@@ -27,7 +27,10 @@ const commands = [new SlashCommandBuilder().setName('setup').setDescription('Set
   .addSubcommand(s => s.setName('release').setDescription('Creates the release event and pins a message about it in this channel').addChannelOption(o => o.setName('channel').setDescription('Where the pinned message goes').addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement).setRequired(true)))
   .addSubcommand(s => s.setName('permissions').setDescription('Member role for everybody and the rights in all channels, with a report'))
   .addSubcommand(s => s.setName('trial').setDescription('Puts the message about the free trial into this channel').addChannelOption(o => o.setName('channel').setDescription('The free trial channel').addChannelTypes(ChannelType.GuildText).setRequired(true)))
-  .addSubcommand(s => s.setName('test').setDescription('Sends the welcome message for yourself, to see how it looks'))].map(c => c.toJSON());
+  .addSubcommand(s => s.setName('test').setDescription('Sends the welcome message for yourself, to see how it looks')),
+  new SlashCommandBuilder().setName('license').setDescription('Give someone the client with a license').setDefaultMemberPermissions(P.ManageGuild).setContexts(0)
+    .addSubcommand(s => s.setName('full').setDescription('A full license and the client for a buyer').addStringOption(o => o.setName('name').setDescription('Their Minecraft name').setRequired(true)))
+    .addSubcommand(s => s.setName('trial').setDescription('A 1-day trial license and the client').addStringOption(o => o.setName('name').setDescription('Their Minecraft name').setRequired(true)))].map(c => c.toJSON());
 
 function welcome(member) {
   const v = { user: `<@${member.id}>`, name: member.displayName, server: member.guild.name, count: member.guild.memberCount };
@@ -208,10 +211,30 @@ async function remove(i) {
   await i.reply(quiet('Deleting ...')); await i.channel.delete();
 }
 
+async function license(i) {
+  const g = i.guild, s = settings(g.id), kind = i.options.getSubcommand(), name = i.options.getString('name').trim();
+  if (!i.memberPermissions.has(P.ManageGuild)) return i.reply(quiet('Only people who manage this server can do that.'));
+  if (!lic.valid(name)) return i.reply(quiet(texts.license.badName));
+  if (!lic.hasKey()) return i.reply(quiet(texts.license.missingKey));
+  await i.deferReply({ flags: MessageFlags.Ephemeral });
+  let client; try { client = await lic.client(); } catch (e) { return i.editReply('I could not download the client right now. Please try again in a moment. (' + e.message + ')'); }
+  const expiry = kind === 'trial' ? Date.now() + 24 * 3600 * 1000 : 0, code = lic.code(name, kind, expiry);
+  const v = { name, version: client.version };
+  const text = (kind === 'trial' ? texts.license.trial : texts.license.full).replace(/\{name\}/g, name)
+    + '\n\n' + texts.license.steps + '\n\n**' + texts.license.codeTitle + '**\n```\n' + code + '\n```';
+  const em = embed(texts.license.title, text).setFooter({ text: texts.license.footer });
+  const file = new AttachmentBuilder(client.jar, { name: `gravity-client-${client.version}.jar` });
+  const t = ticket(i.channel), ping = t ? `<@${t.user}>` : '';
+  const msg = await i.channel.send({ content: ping, embeds: [em], files: [file], allowedMentions: { users: t ? [t.user] : [] } });
+  (s.licenses ??= []).push({ name: name.toLowerCase(), kind, when: Date.now(), by: i.user.id }); save();
+  return i.editReply(texts.license.done.replace('{name}', name).replace('{where}', `${i.channel}`) + (kind === 'trial' ? ' The trial runs out in 24 hours.' : ''));
+}
+
 async function onInteraction(i) {
   try {
     if (!i.inCachedGuild()) return;
     if (i.isChatInputCommand() && i.commandName === 'setup') return await setup(i);
+    if (i.isChatInputCommand() && i.commandName === 'license') return await license(i);
     if (!i.isButton()) return;
     const [what, kind] = i.customId.split(':');
     if (what === 'open') await open(i, kind); else if (what === 'close') await close(i); else if (what === 'close-yes') await closeYes(i); else if (what === 'delete') await remove(i);
