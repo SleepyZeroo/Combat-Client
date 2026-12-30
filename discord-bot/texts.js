@@ -112,6 +112,14 @@ module.exports = {
     text: 'The gravity client is coming!\n\n**{date}**\n{countdown}\n\nPress **Interested** on the event and Discord will remind you.',
   },
 
+  // Bis zum Release (Datum oben bei release) ist der Kauf gesperrt. Danach geht er von selbst auf und die Nachricht verschwindet.
+  soon: {
+    title: '⏳  Not released yet',
+    text: 'The gravity client is **not released yet**, so you **cannot buy it** at the moment and **Buy Client** tickets are closed.\n\n**Release: {date}** ({countdown})\n\n🛠️ **Support tickets are open.** If you have a question or a problem, just press **Support**.',
+    button: 'Buy Client (soon)',
+    answer: 'The gravity client is not released yet, so you cannot buy it right now. It comes out {date} ({countdown}). Support tickets are open.',
+  },
+
   // Die beiden Arten von Tickets
   tickets: {
     buy: {
