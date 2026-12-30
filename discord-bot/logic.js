@@ -82,11 +82,12 @@ async function setup(i) {
   return i.editReply(`The ticket message is in ${ch}. ${role} can see and answer all tickets.`);
 }
 
+const page = p => ({ embeds: [embed(p.title, p.text ?? p.modules.map(([name, what]) => `**${name}**\n${what}`).join('\n\n'))] });
 /** One message for the introduction and one for each category. A second time they replace the old ones. */
 async function info(g, s, ch) {
   const no = missing(g, ch); if (no) return no;
   const old = s.info, sent = [];
-  try { for (const p of texts.info) sent.push((await ch.send({ embeds: [embed(p.title, p.text ?? p.modules.map(([name, what]) => `**${name}**\n${what}`).join('\n\n'))] })).id); }
+  try { for (const p of texts.info) sent.push((await ch.send(page(p))).id); }
   catch (e) { for (const id of sent) await gone(g, { channel: ch.id, message: id }); throw e; } // all or nothing
   s.info = { channel: ch.id, messages: sent }; save();
   for (const id of old?.messages ?? []) await gone(g, { channel: old.channel, message: id });
@@ -176,7 +177,7 @@ const told = new Map(); let working = false;
 async function runTasks(g) {
   const s = settings(g.id); if (working) return; working = true;
   try {
-  for (const t of require('./tasks')) if (!s.done?.includes(t.id)) try { await t.run(g, { settings: s, info, release }); (s.done ??= []).push(t.id); save(); console.log(`Erledigt: ${t.id}`); } catch (e) { if (told.get(t.id) !== e.message) console.error(`Aufgabe ${t.id} geht noch nicht:`, e.message); told.set(t.id, e.message); }
+  for (const t of require('./tasks')) if (!s.done?.includes(t.id)) try { await t.run(g, { settings: s, save, info, page, release }); (s.done ??= []).push(t.id); save(); console.log(`Erledigt: ${t.id}`); } catch (e) { if (told.get(t.id) !== e.message) console.error(`Aufgabe ${t.id} geht noch nicht:`, e.message); told.set(t.id, e.message); }
   } finally { working = false; }
 }
 module.exports = { runTasks, NEEDS, invite, commands, onJoin, onInteraction, settings, ticket };

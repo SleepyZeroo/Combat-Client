@@ -19,4 +19,10 @@ module.exports = [
     const said = await info(g, settings, ch); if (!settings.info) throw Error(said);
     console.log(`Die Infos über den Client stehen in #${ch.name}.`);
   } },
+  // was seit dem ersten Mal unten dazugekommen ist, ohne den Rest nochmal zu schicken
+  { id: 'info-mehr-1', run: async (g, { settings, save, page }) => {
+    const s = settings.info; if (!s) throw Error('Wartet noch auf /setup info.');
+    const ch = await g.channels.fetch(s.channel), all = require('./texts').info;
+    while (s.messages.length < all.length) { s.messages.push((await ch.send(page(all[s.messages.length]))).id); save(); }
+  } },
 ];

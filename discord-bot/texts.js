@@ -97,6 +97,7 @@ module.exports = {
       ['Mace Info', 'Your fall height and smash damage under the crosshair while you have a mace.'],
       ['Ghost Kill Effect', 'Whoever you kill leaves a ghost that floats up and fades away.'],
     ] },
+    { title: '🚧  Work in progress', text: '# THIS IS NOT ALL!\n## More modules and features are already in the works.\n**The gravity client keeps growing, and every update comes to you automatically.**' },
   ],
 
   // Das Release-Event (/setup release). Zeiten mit deutscher Winterzeit (+01:00).
