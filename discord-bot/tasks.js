@@ -36,4 +36,13 @@ module.exports = [
     const ch = await g.channels.fetch(s.channel), all = require('./texts').info;
     while (s.messages.length < all.length) { s.messages.push((await ch.send(page(all[s.messages.length]))).id); save(); }
   } },
+  { id: 'free-trial-1', run: async (g, { settings, trial }) => {
+    if (settings.trial) return; // schon mit /setup trial gemacht
+    const { norm, lock } = require('./perms'), ch = (await g.channels.fetch()).find(c => c && c.type === ChannelType.GuildText && norm(c.name).includes('trial') && !/^ticket /.test(c.topic ?? ''));
+    if (!ch) throw Error('Ich finde den Channel „Free Trial“ nicht. Bitte in Discord /setup trial eingeben.');
+    // der Channel ist neu: wie alles unter Gravity Client nur lesen und Knöpfe drücken
+    await lock(g, ch, settings.member).catch(e => console.error('Free Trial ließ sich nicht auf „nur lesen“ stellen:', e.message));
+    const said = await trial(g, settings, ch); if (!settings.trial) throw Error(said);
+    console.log(`Die Free-Trial-Nachricht steht in #${ch.name}.`);
+  } },
 ];

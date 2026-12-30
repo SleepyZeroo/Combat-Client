@@ -27,22 +27,24 @@ async function role(g, s) {
 /** Whoever still has to accept the rules gets it afterwards, otherwise the role would skip them. */
 async function give(m, id) { if (id && !m.user.bot && !m.pending && !m.roles.cache.has(id)) { await m.roles.add(id); return true; } return false; }
 
+/** Read only and buttons. The bot itself must still be able to write. */
+async function lock(g, c, member) {
+  await c.permissionOverwrites.edit(g.client.user.id, { ViewChannel: true, SendMessages: true, EmbedLinks: true, AttachFiles: true });
+  await c.permissionOverwrites.edit(g.id, LOCK);
+  if (member && c.permissionOverwrites.cache.has(member)) await c.permissionOverwrites.edit(member, LOCK);
+}
+
 async function apply(g, s, save) {
   const say = [], bad = [], r = await role(g, s); s.member = r.id; save();
-  const all = [...(await g.channels.fetch()).values()].filter(Boolean), l = sort(all), everyone = g.id, bot = g.client.user.id;
+  const all = [...(await g.channels.fetch()).values()].filter(Boolean), l = sort(all);
   const before = {}; for (const c of [...l.chat, ...l.voice, ...l.forum, ...l.read, ...l.cat, ...l.inCat]) before[c.id] = c.permissionOverwrites.cache.map(o => ({ id: o.id, type: o.type, allow: o.allow.bitfield.toString(), deny: o.deny.bitfield.toString() }));
   s.before ??= before; save(); // the rights from before the very first time, to be able to go back
   const can = (c, ...p) => c.permissionsFor(r)?.has(p);
   const act = async (c, what, run, ok) => { try { await run(); const now = await g.channels.fetch(c.id, { force: true }); if (ok(now)) say.push(`✅ ${c} – ${what}`); else bad.push(`${c}: Eine andere Einstellung verhindert „${what}“.`); } catch (e) { bad.push(`${c}: ${e.code === 50013 || e.code === 50001 ? 'Mir fehlen Rechte dafür.' : e.message}`); } };
-  const lock = async c => {
-    await c.permissionOverwrites.edit(bot, { ViewChannel: true, SendMessages: true, EmbedLinks: true, AttachFiles: true });
-    await c.permissionOverwrites.edit(everyone, LOCK);
-    if (c.permissionOverwrites.cache.has(r.id)) await c.permissionOverwrites.edit(r.id, LOCK);
-  };
   for (const c of l.chat.length === 1 ? l.chat : []) await act(c, 'Member können schreiben', () => c.permissionOverwrites.edit(r.id, { ViewChannel: true, ...WRITE }), n => can(n, P.ViewChannel, P.SendMessages));
   for (const c of l.voice) await act(c, 'Member können joinen und sprechen', () => c.permissionOverwrites.edit(r.id, { ViewChannel: true, Connect: true, Speak: true }), n => can(n, P.ViewChannel, P.Connect, P.Speak));
   for (const c of l.forum) await act(c, 'Member können Beiträge erstellen und antworten', () => c.permissionOverwrites.edit(r.id, { ViewChannel: true, ...WRITE, CreatePublicThreads: true }), n => can(n, P.ViewChannel, P.SendMessages, P.SendMessagesInThreads));
-  for (const c of [...l.cat, ...l.read, ...l.inCat]) await act(c, c.type === T.GuildCategory ? 'neue Channels darin sind nur zum Lesen' : 'nur lesen und Knöpfe drücken', () => lock(c), n => !can(n, P.SendMessages));
+  for (const c of [...l.cat, ...l.read, ...l.inCat]) await act(c, c.type === T.GuildCategory ? 'neue Channels darin sind nur zum Lesen' : 'nur lesen und Knöpfe drücken', () => lock(g, c, r.id), n => !can(n, P.SendMessages));
 
   if (l.chat.length !== 1) bad.push(l.chat.length ? `Mehrere Channels könnten dein Chat sein: ${l.chat.join(', ')}. Ich habe keinen geändert.` : 'Ich finde keinen Channel namens „chat“.');
   for (const n of ['1', '2']) if (!l.voice.some(c => norm(c.name).includes('general' + n))) bad.push(`Ich finde den Voice-Channel „General ${n}“ nicht.`);
@@ -65,4 +67,4 @@ async function apply(g, s, save) {
 }
 /** As embeds, never longer than Discord allows. */
 const report = parts => parts.map(([title, lines]) => { let t = ''; for (const x of lines) { if (t.length + x.length > 1200) { t += '\n…'; break; } t += (t ? '\n' : '') + x; } return new EmbedBuilder().setColor(0x7C5CFF).setTitle(title).setDescription(t); });
-module.exports = { apply, report, give, sort, norm };
+module.exports = { apply, lock, report, give, sort, norm };

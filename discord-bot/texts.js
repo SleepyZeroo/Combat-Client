@@ -116,16 +116,31 @@ module.exports = {
   soon: {
     title: '⏳  Not released yet',
     text: 'The gravity client is **not released yet**, so you **cannot buy it** at the moment and **Buy Client** tickets are closed.\n\n**Release: {date}** ({countdown})\n\n🛠️ **Support tickets are open.** If you have a question or a problem, just press **Support**.',
-    button: 'Buy Client (soon)',
-    answer: 'The gravity client is not released yet, so you cannot buy it right now. It comes out {date} ({countdown}). Support tickets are open.',
+    answer: 'The gravity client is not released yet, so this ticket cannot be opened right now. It comes out {date} ({countdown}). Support tickets are open.',
+  },
+
+  // Free-Trial-Channel (/setup trial): die erste Nachricht bleibt, der Hinweis verschwindet zum Release
+  trial: {
+    title: '🎁  Free Trial',
+    text: 'Not sure yet? Try the gravity client **for 1 day, completely free**.\n\n**How to get it**\n**1.** Press the **Free Trial** button below to open a ticket\n**2.** Tell us your Minecraft name\n**3.** Our team answers in your ticket and gets you started',
+    soonTitle: '⏳  Not available yet',
+    soonText: 'Free trials start **with the release** of the gravity client. Until then you **cannot open a ticket** for one.\n\n**Release: {date}** ({countdown})',
   },
 
   // Die beiden Arten von Tickets
+  // locked: erst ab dem Release, own: nicht im Ticket-Channel, sondern mit eigener Nachricht
   tickets: {
     buy: {
+      locked: true,
       button: 'Buy Client', emoji: '🛒', channel: 'buy',
       title: 'Buy gravity client',
       text: 'Hey {user}, thanks for your interest!\n\nPlease tell us:\n• your Minecraft name\n• how you would like to pay: **€10 German Amazon gift card** or **1.5B on Donut SMP**\n\nPlease wait for our team before you send anything. Our team will answer soon.',
+    },
+    trial: {
+      locked: true, own: true,
+      button: 'Free Trial', emoji: '🎁', channel: 'trial',
+      title: 'Free Trial',
+      text: 'Hey {user}, great that you want to try the gravity client for 1 day!\n\nPlease tell us your Minecraft name. Our team will answer soon.',
     },
     support: {
       button: 'Support', emoji: '🛠️', channel: 'support',

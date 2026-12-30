@@ -26,6 +26,7 @@ const commands = [new SlashCommandBuilder().setName('setup').setDescription('Set
   .addSubcommand(s => s.setName('info').setDescription('Puts the infos about the client and all modules into this channel').addChannelOption(o => o.setName('channel').setDescription('The info channel').addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement).setRequired(true)))
   .addSubcommand(s => s.setName('release').setDescription('Creates the release event and pins a message about it in this channel').addChannelOption(o => o.setName('channel').setDescription('Where the pinned message goes').addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement).setRequired(true)))
   .addSubcommand(s => s.setName('permissions').setDescription('Member role for everybody and the rights in all channels, with a report'))
+  .addSubcommand(s => s.setName('trial').setDescription('Puts the message about the free trial into this channel').addChannelOption(o => o.setName('channel').setDescription('The free trial channel').addChannelTypes(ChannelType.GuildText).setRequired(true)))
   .addSubcommand(s => s.setName('test').setDescription('Sends the welcome message for yourself, to see how it looks'))].map(c => c.toJSON());
 
 function welcome(member) {
@@ -54,19 +55,33 @@ function missing(guild, channel) {
 /** Nobody can buy before the release. */
 const released = () => Date.now() >= Date.parse(texts.release.start);
 const dates = () => { const at = Math.floor(Date.parse(texts.release.start) / 1000); return { date: `<t:${at}:F>`, countdown: `<t:${at}:R>` }; };
-const buyButton = () => { const t = texts.tickets.buy, on = released(); return button('open:buy', on ? t.button : texts.soon.button, on ? ButtonStyle.Success : ButtonStyle.Secondary, t.emoji).setDisabled(!on); };
-const panelRow = () => row(...Object.entries(texts.tickets).map(([k, t]) => k === 'buy' ? buyButton() : button(`open:${k}`, t.button, released() ? ButtonStyle.Secondary : ButtonStyle.Success, t.emoji)));
-/** Brings buttons and notice in line with the release date. Does nothing while they are. */
+const ticketButton = k => { const t = texts.tickets[k], shut = t.locked && !released(); return button(`open:${k}`, shut ? `${t.button} (soon)` : t.button, shut || k === 'support' && released() ? ButtonStyle.Secondary : ButtonStyle.Success, t.emoji).setDisabled(!!shut); };
+const panelRow = () => row(...Object.keys(texts.tickets).filter(k => !texts.tickets[k].own).map(ticketButton));
+/** Brings buttons and notices in line with the release date. Does nothing while they are. */
 async function sale(g) {
-  const s = settings(g.id); if (!s.panel) return;
-  const on = released(), now = [on, texts.release.start, s.panel.message, s.purchase?.message].join(' '); if (s.sale === now) return;
-  for (const [where, comps] of [[s.panel, panelRow()], [s.purchase, row(buyButton())]]) if (where) {
-    const m = await g.channels.fetch(where.channel).then(c => c.messages.fetch(where.message)).catch(e => { if ([10003, 10008].includes(e.code)) return null; throw e; });
-    if (m) await m.edit({ components: [comps] });
+  const s = settings(g.id), on = released(), start = texts.release.start;
+  const places = [[s.panel, panelRow, 'notice', texts.soon.title, texts.soon.text], [s.purchase, () => row(ticketButton('buy'))], [s.trial, () => row(ticketButton('trial')), 'trialNotice', texts.trial.soonTitle, texts.trial.soonText]].filter(p => p[0]);
+  const now = [on, start, ...places.map(p => p[0].message)].join(' '); if (!places.length || s.sale === now) return;
+  for (const [where, comps, key, title, text] of places) {
+    const ch = await g.channels.fetch(where.channel).catch(e => { if (e.code === 10003) return null; throw e; }); if (!ch) continue;
+    const m = await ch.messages.fetch(where.message).catch(e => { if (e.code === 10008) return null; throw e; });
+    if (m) await m.edit({ components: [comps()] });
+    if (!key) continue;
+    const old = s[key], about = `${start} ${where.message}`;
+    if (!on && old && old.channel === ch.id && (old.about ?? about) === about) { old.about = about; continue; }
+    s[key] = undefined;
+    if (!on) s[key] = { channel: ch.id, about, message: (await ch.send({ embeds: [embed(title, fill(text, dates())).setColor(0xFFB020)] })).id };
+    save(); await gone(g, old);
   }
-  const old = s.notice; s.notice = undefined;
-  if (!on) { const ch = await g.channels.fetch(s.panel.channel), m = await ch.send({ embeds: [embed(texts.soon.title, fill(texts.soon.text, dates())).setColor(0xFFB020)] }); s.notice = { channel: ch.id, message: m.id }; }
-  s.sale = now; save(); await gone(g, old);
+  s.sale = now; save();
+}
+/** The message about the free trial, which stays after the release. */
+async function trial(g, s, ch) {
+  const no = missing(g, ch); if (no) return no;
+  if (!s.team) return 'Please do /setup tickets first, the button opens a ticket.';
+  const old = s.trial, msg = await ch.send({ embeds: [embed(texts.trial.title, texts.trial.text)], components: [row(ticketButton('trial'))] });
+  s.trial = { channel: ch.id, message: msg.id }; save(); await gone(g, old); await sale(g);
+  return `The free trial message is in ${ch}.`;
 }
 
 async function setup(i) {
@@ -88,12 +103,13 @@ async function setup(i) {
   }
   if (sub === 'release') return i.editReply(await release(g, s, i.options.getChannel('channel')));
   if (sub === 'permissions') return i.editReply({ embeds: perms.report(await perms.apply(g, s, save)) });
+  if (sub === 'trial') return i.editReply(await trial(g, s, i.options.getChannel('channel')));
   if (sub === 'info') return i.editReply(await info(g, s, i.options.getChannel('channel')));
   if (sub === 'purchase') {
     const ch = i.options.getChannel('channel'), no = missing(g, ch); if (no) return i.editReply(no);
     if (!s.team) return i.editReply('Please do /setup tickets first, the buy button opens a ticket.');
     const p = texts.purchase, old = s.purchase;
-    const msg = await ch.send({ embeds: [embed(p.title, p.text).addFields(p.blocks.map(([name, value]) => ({ name, value }))).setFooter({ text: p.footer })], components: [row(buyButton())] });
+    const msg = await ch.send({ embeds: [embed(p.title, p.text).addFields(p.blocks.map(([name, value]) => ({ name, value }))).setFooter({ text: p.footer })], components: [row(ticketButton('buy'))] });
     s.purchase = { channel: ch.id, message: msg.id }; save(); await gone(g, old); await sale(g);
     return i.editReply(`The purchase message is in ${ch}.`);
   }
@@ -153,7 +169,7 @@ async function open(i, kind) {
   const g = i.guild, s = settings(g.id), t = texts.tickets[kind], key = `${g.id}:${i.user.id}:${kind}`;
   if (!t || !s.team) return i.reply(quiet('Tickets are not set up yet.'));
   // whoever still sees an old button
-  if (kind === 'buy' && !released()) return i.reply(quiet(fill(texts.soon.answer, dates())));
+  if (t?.locked && !released()) return i.reply(quiet(fill(texts.soon.answer, dates())));
   if (busy.has(key)) return i.reply(quiet('One moment, your ticket is being created.'));
   busy.add(key);
   try {
@@ -205,7 +221,7 @@ const told = new Map(); let working = false;
 async function runTasks(g) {
   const s = settings(g.id); if (working) return; working = true;
   try {
-  for (const t of require('./tasks')) if (!s.done?.includes(t.id)) try { await t.run(g, { settings: s, save, info, page, release }); (s.done ??= []).push(t.id); save(); console.log(`Erledigt: ${t.id}`); } catch (e) { if (told.get(t.id) !== e.message) console.error(`Aufgabe ${t.id} geht noch nicht:`, e.message); told.set(t.id, e.message); }
+  for (const t of require('./tasks')) if (!s.done?.includes(t.id)) try { await t.run(g, { settings: s, save, info, page, release, trial }); (s.done ??= []).push(t.id); save(); console.log(`Erledigt: ${t.id}`); } catch (e) { if (told.get(t.id) !== e.message) console.error(`Aufgabe ${t.id} geht noch nicht:`, e.message); told.set(t.id, e.message); }
     await sale(g).catch(e => { if (told.get('sale') !== e.message) console.error('Kauf-Sperre ging nicht:', e.message); told.set('sale', e.message); });
   } finally { working = false; }
 }
