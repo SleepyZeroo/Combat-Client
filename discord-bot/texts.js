@@ -142,8 +142,8 @@ module.exports = {
   // Das Release-Event (/setup release). Zeiten mit deutscher Winterzeit (+01:00).
   // {date} und {countdown} zeigt Discord jedem in seiner eigenen Zeitzone an.
   release: {
-    start: '2027-01-15T18:00:00+01:00',
-    end: '2027-01-15T20:00:00+01:00',
+    start: '2027-01-08T18:00:00+01:00',
+    end: '2027-01-08T20:00:00+01:00',
     place: 'discord.gg/gravity-client',
     name: 'Client Release',
     event: 'The gravity client is finally here!\n\n• How to get it: open a ticket in this server\n• Free trial: you can also try the client for free for 1 day\n\nClick "Interested" and Discord will remind you when it starts.',

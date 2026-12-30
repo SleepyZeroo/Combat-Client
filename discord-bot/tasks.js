@@ -58,4 +58,10 @@ module.exports = [
     for (const n of [0, 1, 5, 6]) if (s.messages[n]) await (await ch.messages.fetch(s.messages[n])).edit(page(all[n]));
     while (s.messages.length < all.length) { s.messages.push((await ch.send(page(all[s.messages.length]))).id); save(); }
   } },
+  // Release eine Woche früher: Event und angepinnte Nachricht bekommen das neue Datum, die Hinweise erneuern sich von selbst
+  { id: 'release-datum-8-januar', run: async (g, { settings, release }) => {
+    const s = settings.release; if (!s) throw Error('Wartet noch auf das Release-Event.');
+    const said = await release(g, settings, await g.channels.fetch(s.channel), true); if (!/changed|planned/.test(said)) throw Error(said);
+    console.log('Das Release ist jetzt am 8. Januar um 18 Uhr.');
+  } },
 ];

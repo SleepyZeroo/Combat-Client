@@ -146,9 +146,14 @@ async function release(g, s, ch, keep) {
   let ev = old && await g.scheduledEvents.fetch(old.event).catch(() => null);
   ev = ev ? await ev.edit(what) : await g.scheduledEvents.create(what);
   s.release = { ...old, event: ev.id }; save();
-  if (keep && old?.message && ev.id === old.event) return 'The text of the event is changed.';
   const v = { date: `<t:${at}:F>`, countdown: `<t:${at}:R>` };
-  const msg = await ch.send({ content: `https://discord.com/events/${g.id}/${ev.id}`, embeds: [embed(r.title, fill(r.text, v)).setImage('attachment://event.png')], files: [path.join(__dirname, 'event.png')] });
+  const text = { content: `https://discord.com/events/${g.id}/${ev.id}`, embeds: [embed(r.title, fill(r.text, v)).setImage('attachment://event.png')], files: [path.join(__dirname, 'event.png')] };
+  // the pinned message stays where it is and only gets the new text and date
+  if (keep && old?.message && ev.id === old.event) {
+    const m = await g.channels.fetch(old.channel).then(c => c.messages.fetch(old.message)).catch(e => { if (e.code === 10003 || e.code === 10008) return null; throw e; });
+    if (m) { await m.edit({ ...text, attachments: [] }); return 'The event and its message are changed.'; }
+  }
+  const msg = await ch.send(text);
   s.release = { event: ev.id, channel: ch.id, message: msg.id }; save();
   await msg.pin(); if (old?.message) await gone(g, old);
   return `The event **${r.name}** is planned for ${v.date} and the message in ${ch} is pinned.`;
