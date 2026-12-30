@@ -1,6 +1,6 @@
 const { Client, Events, GatewayIntentBits } = require('discord.js');
 const fs = require('fs'), path = require('path');
-const { runTasks, NEEDS, invite, commands, onJoin, onInteraction } = require('./logic');
+const { runTasks, NEEDS, invite, commands, onJoin, onUpdate, onInteraction } = require('./logic');
 
 const file = path.join(__dirname, 'token.txt');
 const token = (process.env.DISCORD_TOKEN || (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '')).trim();
@@ -26,6 +26,7 @@ bot.once(Events.ClientReady, async () => {
 });
 bot.on(Events.GuildCreate, async g => { await register(g); console.log(`Eingeladen auf: ${g.name}. Jetzt dort /setup welcome und /setup tickets eingeben.`); });
 bot.on(Events.GuildMemberAdd, m => onJoin(m).catch(e => console.error('Willkommensnachricht ging nicht:', e.message)));
+bot.on(Events.GuildMemberUpdate, (a, b) => Promise.resolve(onUpdate(a, b)).catch(e => console.error('Member-Rolle ging nicht:', e.message)));
 bot.on(Events.InteractionCreate, onInteraction);
 bot.on(Events.Error, e => console.error('Verbindung:', e.message));
 bot.login(token).catch(e => {

@@ -14,6 +14,7 @@ GRAVITY DISCORD-BOT
    /setup purchase  und den Channel für die Kauf-Infos auswählen
    /setup info      und den Channel für die Infos über den Client auswählen
    /setup release   legt das Release-Event an und pinnt eine Nachricht mit Countdown an
+   /setup permissions  stellt Member-Rolle und Rechte ein und zeigt einen Bericht
    /setup test      zeigt dir die Willkommensnachricht
 
 Neue Versionen holt sich der Bot ab Version 5 von selbst, ohne dass du etwas tun musst.

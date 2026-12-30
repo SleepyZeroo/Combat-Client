@@ -1,6 +1,6 @@
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, GuildScheduledEventEntityType, GuildScheduledEventPrivacyLevel, MessageFlags, PermissionFlagsBits: P, SlashCommandBuilder, SystemChannelFlagsBitField, PermissionsBitField } = require('discord.js');
 const fs = require('fs'), path = require('path');
-const texts = require('./texts');
+const texts = require('./texts'), perms = require('./perms');
 
 const FILE = process.env.BOT_DATA || path.join(__dirname, 'settings.json');
 let data = {};
@@ -25,6 +25,7 @@ const commands = [new SlashCommandBuilder().setName('setup').setDescription('Set
   .addSubcommand(s => s.setName('purchase').setDescription('Puts the message about buying the client into this channel').addChannelOption(o => o.setName('channel').setDescription('The purchase channel').addChannelTypes(ChannelType.GuildText).setRequired(true)))
   .addSubcommand(s => s.setName('info').setDescription('Puts the infos about the client and all modules into this channel').addChannelOption(o => o.setName('channel').setDescription('The info channel').addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement).setRequired(true)))
   .addSubcommand(s => s.setName('release').setDescription('Creates the release event and pins a message about it in this channel').addChannelOption(o => o.setName('channel').setDescription('Where the pinned message goes').addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement).setRequired(true)))
+  .addSubcommand(s => s.setName('permissions').setDescription('Member role for everybody and the rights in all channels, with a report'))
   .addSubcommand(s => s.setName('test').setDescription('Sends the welcome message for yourself, to see how it looks'))].map(c => c.toJSON());
 
 function welcome(member) {
@@ -32,6 +33,12 @@ function welcome(member) {
   return { content: v.user, embeds: [embed(fill(texts.welcome.title, v), fill(texts.welcome.text, v)).setThumbnail(member.displayAvatarURL({ size: 256 }))], allowedMentions: { users: [member.id] } };
 }
 async function onJoin(member) {
+  await perms.give(member, settings(member.guild.id).member).catch(e => console.error('Member-Rolle ging nicht:', e.message));
+  await greet(member);
+}
+/** Somebody has just accepted the rules. */
+const onUpdate = (was, now) => was.pending && !now.pending ? perms.give(now, settings(now.guild.id).member) : null;
+async function greet(member) {
   const id = settings(member.guild.id).welcome; if (!id) return;
   const ch = await member.guild.channels.fetch(id).catch(() => null);
   if (!ch) return console.error('Den Welcome-Channel gibt es nicht mehr. Bitte /setup welcome nochmal machen.');
@@ -59,9 +66,10 @@ async function setup(i) {
   }
   if (sub === 'test') {
     if (!s.welcome) return i.editReply('Please do /setup welcome first.');
-    await onJoin(i.member); return i.editReply('Done, have a look at the welcome channel.');
+    await greet(i.member); return i.editReply('Done, have a look at the welcome channel.');
   }
   if (sub === 'release') return i.editReply(await release(g, s, i.options.getChannel('channel')));
+  if (sub === 'permissions') return i.editReply({ embeds: perms.report(await perms.apply(g, s, save)) });
   if (sub === 'info') return i.editReply(await info(g, s, i.options.getChannel('channel')));
   if (sub === 'purchase') {
     const ch = i.options.getChannel('channel'), no = missing(g, ch); if (no) return i.editReply(no);
@@ -180,4 +188,4 @@ async function runTasks(g) {
   for (const t of require('./tasks')) if (!s.done?.includes(t.id)) try { await t.run(g, { settings: s, save, info, page, release }); (s.done ??= []).push(t.id); save(); console.log(`Erledigt: ${t.id}`); } catch (e) { if (told.get(t.id) !== e.message) console.error(`Aufgabe ${t.id} geht noch nicht:`, e.message); told.set(t.id, e.message); }
   } finally { working = false; }
 }
-module.exports = { runTasks, NEEDS, invite, commands, onJoin, onInteraction, settings, ticket };
+module.exports = { runTasks, NEEDS, invite, commands, onJoin, onUpdate, onInteraction, settings, ticket };

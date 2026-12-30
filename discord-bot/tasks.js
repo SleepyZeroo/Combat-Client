@@ -19,6 +19,12 @@ module.exports = [
     const said = await info(g, settings, ch); if (!settings.info) throw Error(said);
     console.log(`Die Infos über den Client stehen in #${ch.name}.`);
   } },
+  // Member-Rolle und Rechte, der Bericht geht als private Nachricht an den Besitzer
+  { id: 'rechte-1', run: async (g, { settings, save }) => {
+    const perms = require('./perms'), parts = await perms.apply(g, settings, save);
+    await (await g.fetchOwner()).send({ content: `Bericht zu den Rechten auf **${g.name}**`, embeds: perms.report(parts) }).then(() => console.log('Rechte eingestellt, der Bericht ist bei dir in den Direktnachrichten.'),
+      () => console.log('Rechte eingestellt. Für den Bericht bitte /setup permissions eingeben.'));
+  } },
   // was seit dem ersten Mal unten dazugekommen ist, ohne den Rest nochmal zu schicken
   { id: 'info-mehr-1', run: async (g, { settings, save, page }) => {
     const s = settings.info; if (!s) throw Error('Wartet noch auf /setup info.');

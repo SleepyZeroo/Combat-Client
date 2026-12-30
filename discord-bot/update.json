@@ -1,15 +1,16 @@
 {
-  "version": "5.4.0",
+  "version": "5.5.0",
   "files": {
-    "ANLEITUNG.txt": "e3b9085b0be9a94ea4bbb221a83fbd932abf7c5af70ef045bb20d9b437e2beec",
+    "ANLEITUNG.txt": "50b55c7e1a036810235dfd5b380e91a97b6db93c710af93b569f77a4414ad4b9",
     "start.command": "3c8cb26a3f5159b206778e17b6985717e5dd60db537dd2d75213f2139e32ccfc",
     "run.js": "0a18e7555108586483b73e7eddf952ca0dd50480b2f3a592223b8a5135fcf2b0",
-    "bot.js": "cb4da0b38f574e0e9770fa8b3e3c0e26a6fce80f47e6ddb5566b322dd63001ca",
-    "logic.js": "23f8fe841e67b8ea9f9ef67620863260a406d1b3a369018b4159ab19575dd123",
-    "tasks.js": "cc499921266fd8f8e1d74a7ca0956fd1e1400f9e0304bfdd8d8f584805862a1b",
+    "bot.js": "d3ca76c3827f5490840175dd279cf327b47556f2430db9c22d0778d6349d5629",
+    "logic.js": "39dc68d1654016c7e8fb2148b89509a989087249bad54164f7cef64586867f52",
+    "perms.js": "f56c01dcfb73057d2df5a0448b1163e3ab4ec69f267adb4cce8f476726007cfa",
+    "tasks.js": "7027a4424eb6517b71b4f982812dadb7b16a24396dd41d336145148de78232cd",
     "texts.js": "115eef412d3c3e9cb6a7975dae7be08cf88285fb7cc5e63d0df18a4d50de5716",
-    "package.json": "4f0e8f3aaeef6209e84964edb2174c277904fec099b063ee36ba28ad5271083c",
-    "package-lock.json": "1b0775acbd8d2ef9d988966bc79e0b12c084ca96d6edbc1e95b609fdcd0e3f61",
+    "package.json": "375b3a84cd19a15f2fe8c1baf3a0f118f2a1c0872f68ca3f3de25c83c899241b",
+    "package-lock.json": "81fb1e5200169ad67da80a5a824092cf8376b0a53ab03ef508f35d9ad452f7dc",
     "event.png": "cde95e116575aafdf84b684d98986a4a1daecf1165eda26d856f7ca7f9f47e20"
   }
 }
