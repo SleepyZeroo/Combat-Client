@@ -45,4 +45,10 @@ module.exports = [
     const said = await trial(g, settings, ch); if (!settings.trial) throw Error(said);
     console.log(`Die Free-Trial-Nachricht steht in #${ch.name}.`);
   } },
+  // 24 neue Module: Einleitung und die Liste „Mods“ werden bearbeitet, nichts wird neu geschickt
+  { id: 'info-mods-1', run: async (g, { settings, page }) => {
+    const s = settings.info; if (!s) throw Error('Wartet noch auf /setup info.');
+    const ch = await g.channels.fetch(s.channel), all = require('./texts').info;
+    for (const n of [0, all.findIndex(p => p.title.includes('Mods'))]) await (await ch.messages.fetch(s.messages[n])).edit(page(all[n]));
+  } },
 ];
