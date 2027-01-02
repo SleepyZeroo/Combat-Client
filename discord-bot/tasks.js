@@ -64,4 +64,19 @@ module.exports = [
     const said = await release(g, settings, await g.channels.fetch(s.channel), true); if (!/changed|planned/.test(said)) throw Error(said);
     console.log('Das Release ist jetzt am 8. Januar um 18 Uhr.');
   } },
+  // neuer Preis (1B): die Kauf-Nachricht wird bearbeitet, der Knopf bleibt wie er ist
+  { id: 'preis-1b', run: async (g, { settings, purchase }) => {
+    const s = settings.purchase; if (!s) return; // kommt mit /setup purchase gleich richtig
+    await (await (await g.channels.fetch(s.channel)).messages.fetch(s.message)).edit({ embeds: [purchase()] });
+    console.log('Der neue Preis steht in der Kauf-Nachricht.');
+  } },
+  // alle 105 Module von Client 0.9.58: jede Nachricht bekommt ihren neuen Text. Fehlt eine, kommt alles neu.
+  { id: 'info-client-0.9.58', run: async (g, { settings, save, info, page }) => {
+    const s = settings.info; if (!s) return; // kommt mit /setup info gleich richtig
+    const ch = await g.channels.fetch(s.channel), all = require('./texts').info;
+    try { for (let n = 0; n < s.messages.length; n++) await (await ch.messages.fetch(s.messages[n])).edit(page(all[n])); }
+    catch (e) { if (e.code !== 10008) throw e; const said = await info(g, settings, ch); if (settings.info === s) throw Error(said); }
+    while (settings.info.messages.length < all.length) { settings.info.messages.push((await ch.send(page(all[settings.info.messages.length]))).id); save(); }
+    console.log(`Die Infos über den Client in #${ch.name} sind aktuell.`);
+  } },
 ];

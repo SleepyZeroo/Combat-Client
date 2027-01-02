@@ -87,6 +87,7 @@ async function trial(g, s, ch) {
   return `The free trial message is in ${ch}.`;
 }
 
+const purchase = () => { const p = texts.purchase; return embed(p.title, p.text).addFields(p.blocks.map(([name, value]) => ({ name, value }))).setFooter({ text: p.footer }); };
 async function setup(i) {
   const g = i.guild, s = settings(g.id), sub = i.options.getSubcommand();
   if (!i.memberPermissions.has(P.ManageGuild)) return i.reply(quiet('Only people who manage this server can do that.'));
@@ -111,8 +112,8 @@ async function setup(i) {
   if (sub === 'purchase') {
     const ch = i.options.getChannel('channel'), no = missing(g, ch); if (no) return i.editReply(no);
     if (!s.team) return i.editReply('Please do /setup tickets first, the buy button opens a ticket.');
-    const p = texts.purchase, old = s.purchase;
-    const msg = await ch.send({ embeds: [embed(p.title, p.text).addFields(p.blocks.map(([name, value]) => ({ name, value }))).setFooter({ text: p.footer })], components: [row(ticketButton('buy'))] });
+    const old = s.purchase;
+    const msg = await ch.send({ embeds: [purchase()], components: [row(ticketButton('buy'))] });
     s.purchase = { channel: ch.id, message: msg.id }; save(); await gone(g, old); await sale(g);
     return i.editReply(`The purchase message is in ${ch}.`);
   }
@@ -249,7 +250,7 @@ const told = new Map(); let working = false;
 async function runTasks(g) {
   const s = settings(g.id); if (working) return; working = true;
   try {
-  for (const t of require('./tasks')) if (!s.done?.includes(t.id)) try { await t.run(g, { settings: s, save, info, page, release, trial }); (s.done ??= []).push(t.id); save(); console.log(`Erledigt: ${t.id}`); } catch (e) { if (told.get(t.id) !== e.message) console.error(`Aufgabe ${t.id} geht noch nicht:`, e.message); told.set(t.id, e.message); }
+  for (const t of require('./tasks')) if (!s.done?.includes(t.id)) try { await t.run(g, { settings: s, save, info, page, purchase, release, trial }); (s.done ??= []).push(t.id); save(); console.log(`Erledigt: ${t.id}`); } catch (e) { if (told.get(t.id) !== e.message) console.error(`Aufgabe ${t.id} geht noch nicht:`, e.message); told.set(t.id, e.message); }
     await sale(g).catch(e => { if (told.get('sale') !== e.message) console.error('Kauf-Sperre ging nicht:', e.message); told.set('sale', e.message); });
   } finally { working = false; }
 }

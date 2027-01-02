@@ -1,17 +1,17 @@
 {
-  "version": "5.12.0",
+  "version": "5.13.0",
   "files": {
     "ANLEITUNG.txt": "bbb60b9cd5c60bb4c71a54e3109cce75c4244e6d05f74762ef844781997c8d86",
     "start.command": "3c8cb26a3f5159b206778e17b6985717e5dd60db537dd2d75213f2139e32ccfc",
     "run.js": "72379784e544b43385eaf0ecaf9dbb836b69cdac60bbc7d02cf249e20b92a24a",
     "bot.js": "d3ca76c3827f5490840175dd279cf327b47556f2430db9c22d0778d6349d5629",
-    "logic.js": "467765e2649467ff90aa119fa6b7361ee2e594975de67558618fc9e817c84f2f",
+    "logic.js": "23f4d40eb55f96fe091d224a2097e3b6c52f0e79df7e7c3b125b4f347ac00947",
     "license.js": "f7c7f121d147fbe6aee13d7f82948656ee5d4009960c83e4220fd35fc1e51f48",
     "perms.js": "69484bb505ab1fe251322ab3f803169dba31b025c5bd7097c15c443d2d762e10",
-    "tasks.js": "c466108d0ae271a2826a859d1ba7ca19e51f1a03db85232d54a5b5535928432d",
-    "texts.js": "26540ee8a1549a747fff3d1ce3cebe939467faf6673e8dda9aba034422a65b1d",
-    "package.json": "f85d6a50e3c3f802899ebadcabd67c7ef34c7c82546001f237af378fab618da7",
-    "package-lock.json": "f7ecde877591f00573484988bdcf3d6e287f58fd049b9a81df6e835ed8d53598",
+    "tasks.js": "161a9d2fb4fb1e1dc111baf9d875e741f645f94af9ad3d4793e06ff594484b0b",
+    "texts.js": "77b115fbfdf41b0764f526ca334db0b7fce9e356bbef4a5fdd875323c1d1d7ca",
+    "package.json": "9123e30826c301620ce3e1044bbe6368ab95b1e338ef266d47d543ead8eac81a",
+    "package-lock.json": "4b0f390f58340eed8718ed09f055a1360d9e29d5b53faf25da978b5a98e25e53",
     "event.png": "cde95e116575aafdf84b684d98986a4a1daecf1165eda26d856f7ca7f9f47e20"
   }
 }
