@@ -79,4 +79,14 @@ module.exports = [
     while (settings.info.messages.length < all.length) { settings.info.messages.push((await ch.send(page(all[settings.info.messages.length]))).id); save(); }
     console.log(`Die Infos über den Client in #${ch.name} sind aktuell.`);
   } },
+  // Ankündigung: 1B auf Donut und 10 % Rabatt pro Einladung. Ohne @everyone.
+  { id: 'ankuendigung-rabatt-1', run: async (g, { settings, page }) => {
+    const T = require('./texts'), { norm } = require('./perms'), at = Math.floor(Date.parse(T.release.start) / 1000);
+    const all = (await g.channels.fetch()).filter(c => c && [ChannelType.GuildText, ChannelType.GuildAnnouncement].includes(c.type));
+    const ch = all.find(c => /announce|ank(ü|u|ue)ndig/i.test(norm(c.name)) && !/^ticket /.test(c.topic ?? '')) ?? all.get(settings.release?.channel);
+    if (!ch) throw Error('Ich finde keinen Announcement-Channel.');
+    const text = T.announcement.text.replace('{date}', `<t:${at}:F>`).replace('{countdown}', `<t:${at}:R>`);
+    await ch.send(page({ title: T.announcement.title, text }));
+    console.log(`Die Ankündigung steht in #${ch.name}.`);
+  } },
 ];

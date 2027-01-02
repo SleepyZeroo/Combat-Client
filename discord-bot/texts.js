@@ -206,6 +206,12 @@ module.exports = {
     soonText: 'Free trials start **with the release** of the gravity client. Until then you **cannot open a ticket** for one.\n\n**Release: {date}** ({countdown})',
   },
 
+  // Ankündigung: neuer Donut-Preis und Rabatt für Einladungen
+  announcement: {
+    title: '📢  New price & invite discount',
+    text: '**💰  Now only 1B on Donut SMP**\nIf you pay with Donut money, the gravity client now costs just **1B** instead of 1.5B.\n\n**🎉  10% off for every friend you invite**\nInvite your friends to this server and get **10% off** the client for each one, **up to 50%**.\n\n1 friend = 10% off\n2 friends = 20% off\n3 friends = 30% off\n4 friends = 40% off\n5 friends = **50% off**\n\n**How to get it:** tell us in your **Buy Client** ticket who you invited. Tickets for buying open with the release: {date} ({countdown})',
+  },
+
   // Die beiden Arten von Tickets
   // locked: erst ab dem Release, own: nicht im Ticket-Channel, sondern mit eigener Nachricht
   tickets: {
