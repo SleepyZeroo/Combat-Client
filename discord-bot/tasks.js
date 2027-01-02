@@ -89,4 +89,10 @@ module.exports = [
     await ch.send(page({ title: T.announcement.title, text }));
     console.log(`Die Ankündigung steht in #${ch.name}.`);
   } },
+  // Auto Mace ist neu, Spear Mace Double Tap verbessert: Einleitung und Combat werden bearbeitet
+  { id: 'info-client-0.9.59', run: async (g, { settings, page }) => {
+    const s = settings.info; if (!s) return;
+    const ch = await g.channels.fetch(s.channel), all = require('./texts').info;
+    for (const n of [0, 1]) await (await ch.messages.fetch(s.messages[n])).edit(page(all[n]));
+  } },
 ];
